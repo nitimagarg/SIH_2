@@ -19,8 +19,12 @@ export function AuthForm() {
   const [email, setEmail] = React.useState("");
 
   React.useEffect(() => {
+    // Only redirect if we have a user, with a small delay to allow the page to render
     if (!loading && user) {
-      router.push("/dashboard");
+      const timer = setTimeout(() => {
+        router.push("/dashboard");
+      }, 100);
+      return () => clearTimeout(timer);
     }
   }, [user, loading, router]);
 
@@ -74,7 +78,7 @@ export function AuthForm() {
             <Label htmlFor="email">Email Address</Label>
             <Input id="email" type="email" placeholder="e.g. jane.doe@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
-          <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Sign In</Button>
+          <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" onClick={handleLogin}>Sign In</Button>
           <Button type="button" variant="outline" className="w-full flex items-center gap-2" onClick={handleGoogleSignIn}>
             <FcGoogle className="w-5 h-5" />
             Sign in with Google

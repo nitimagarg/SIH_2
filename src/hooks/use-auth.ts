@@ -15,6 +15,7 @@ export interface SimpleUser {
 export function useAuth() {
 	const { data: session, status } = useSession();
 	const [fallbackUser, setFallbackUser] = useState<SimpleUser | null>(null);
+	const [isInitialized, setIsInitialized] = useState(false);
 	const router = useRouter();
 
 	useEffect(() => {
@@ -27,6 +28,8 @@ export function useAuth() {
 		} catch (error) {
 			console.error("Failed to parse user from localStorage", error);
 			localStorage.removeItem('skillSageUser');
+		} finally {
+			setIsInitialized(true);
 		}
 	}, []);
 
@@ -39,7 +42,7 @@ export function useAuth() {
 		}
 		: fallbackUser;
 
-	const loading = status === 'loading' && !user;
+	const loading = !isInitialized || status === 'loading';
 
 	const signIn = (
 		provider: string,
